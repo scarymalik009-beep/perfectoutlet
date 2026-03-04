@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>THE Perfect Outlet — Luxury Fashion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --cream: #f5f0e8;
+    --dark: #0d0d0d;
+    --dark2: #141414;
+    --dark3: #1a1a1a;
+    --gray: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    cursor: none;
+    overflow-x: hidden;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor-dot {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--cream);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+  }
+  a:hover ~ #cursor-ring, button:hover ~ #cursor-ring { width: 48px; height: 48px; }
+
+  /* LOADING SCREEN */
+  #loading {
+    position: fixed; inset: 0;
+    background: var(--dark);
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  #loading.hide { opacity: 0; pointer-events: none; }
+  .loading-line {
+    position: absolute;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.15), transparent);
+  }
+  .loading-line.h { width: 100%; height: 1px; top: 50%; }
+  .loading-line.v { width: 1px; height: 100%; left: 50%; }
+  .load-brand { text-align: center; }
+  .load-brand h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    letter-spacing: 0.2em;
+    color: var(--cream);
+    animation: slideUp 1s cubic-bezier(0.22,1,0.36,1) 0.3s both;
+  }
+  .load-brand h1 span { color: var(--gold); }
+  .load-subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    animation: fadeIn 1s ease 0.8s both;
+  }
+  .progress-wrap {
+    width: 240px;
+    margin-top: 3rem;
+    animation: fadeIn 1s ease 0.8s both;
+  }
+  .progress-bar-bg {
+    width: 100%;
+    height: 1px;
+    background: #222;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 0%;
+    transition: width 0.05s linear;
+  }
+  .progress-text {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: #444;
+    text-transform: uppercase;
+    margin-top: 1rem;
+    text-align: center;
+  }
+
+  /* ANNOUNCEMENT BAR */
+  #announcement {
+    position: fixed;
+    top: 0; left: 0; width: 100%;
+    background: var(--gold);
+    color: var(--dark);
+    text-align: center;
+    padding: 0.5rem 3rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    z-index: 800;
+  }
+  #announcement .close-bar {
+    position: absolute; right: 1rem; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: var(--dark); cursor: pointer;
+    font-size: 1rem; line-height: 1;
+  }
+
+  /* NAVBAR */
+  nav {
+    position: fixed;
+    top: 32px; left: 0; width: 100%;
+    z-index: 700;
+    padding: 1.2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.5s ease;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled {
+    background: rgba(13,13,13,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom-color: rgba(255,255,255,0.06);
+    top: 0;
+    padding: 0.9rem 3rem;
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.15em;
+    color: var(--cream);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.3s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-icons { display: flex; gap: 1.2rem; align-items: center; }
+  .nav-icons button {
+    background: none; border: none;
+    color: var(--cream); cursor: pointer;
+    font-size: 1rem;
+    transition: color 0.3s;
+  }
+  .nav-icons button:hover { color: var(--gold); }
+  .cart-btn { position: relative; }
+  .cart-count {
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 16px; height: 16px;
+    background: var(--gold);
+    color: var(--dark);
+    border-radius: 50%;
+    font-size: 0.55rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.05);
+    animation: heroZoom 8s ease-out forwards;
+  }
+  @keyframes heroZoom { to { transform: scale(1); } }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(13,13,13,0.3) 0%,
+      rgba(13,13,13,0.2) 40%,
+      rgba(13,13,13,0.85) 100%
+    );
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center; padding: 0 1.5rem;
+  }
+  .hero-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    animation: fadeInUp 1s ease 1.2s both;
+    margin-bottom: 1.5rem;
+  }
+  .hero-title {
+    overflow: hidden;
+    margin-bottom: 0.3rem;
+  }
+  .hero-title h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.08em;
+    line-height: 1;
+    animation: slideUp 1.2s cubic-bezier(0.22,1,0.36,1) 1.4s both;
+  }
+  .hero-title h1.gold-line {
+    color: var(--gold);
+    animation-delay: 1.6s;
+  }
+  .hero-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: rgba(245,240,232,0.7);
+    text-transform: uppercase;
+    margin: 1.5rem 0 2.5rem;
+    animation: fadeInUp 1s ease 2s both;
+  }
+  .hero-btn {
+    display: inline-block;
+    padding: 0.9rem 2.5rem;
+    border: 1px solid var(--cream);
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    animation: fadeInUp 1s ease 2.2s both;
+    cursor: pointer;
+    background: transparent;
+  }
+  .hero-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+    z-index: -1;
+  }
+  .hero-btn:hover { color: var(--dark); border-color: var(--gold); }
+  .hero-btn:hover::before { transform: scaleX(1); }
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeIn 1s ease 3s both;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--cream), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* SECTIONS COMMON */
+  section { padding: 6rem 3rem; }
+  .section-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.1em;
+  }
+
+  /* FEATURED COLLECTIONS */
+  #collections {
+    background: var(--dark2);
+  }
+  .collections-header { text-align: center; margin-bottom: 4rem; }
+  .collections-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .collection-card {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .collection-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.22,1,0.36,1);
+  }
+  .collection-card:hover img { transform: scale(1.08); }
+  .collection-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(13,13,13,0.85) 0%, transparent 50%);
+    transition: background 0.5s;
+  }
+  .collection-card:hover .collection-overlay {
+    background: linear-gradient(to top, rgba(13,13,13,0.9) 0%, rgba(13,13,13,0.2) 100%);
+  }
+  .collection-info {
+    position: absolute;
+    bottom: 2rem; left: 2rem; right: 2rem;
+  }
+  .collection-info h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+    transform: translateY(8px);
+    opacity: 0.85;
+    transition: all 0.4s ease;
+  }
+  .collection-card:hover .collection-info h3 { transform: translateY(0); opacity: 1; }
+  .collection-explore {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 2px;
+    display: inline-block;
+    transform: translateY(10px);
+    opacity: 0;
+    transition: all 0.4s ease 0.1s;
+  }
+  .collection-card:hover .collection-explore { transform: translateY(0); opacity: 1; }
+
+  /* PRODUCT SHOWCASE */
+  #products { background: var(--dark); }
+  .products-header { text-align: center; margin-bottom: 4rem; }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .product-card { cursor: pointer; }
+  .product-img-wrap {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    background: var(--dark3);
+    margin-bottom: 1.2rem;
+  }
+  .product-img-wrap img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.22,1,0.36,1);
+  }
+  .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+  .add-bag-btn {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(13,13,13,0.9);
+    color: var(--cream);
+    border: none;
+    padding: 0.9rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transform: translateY(100%);
+    transition: transform 0.35s ease, background 0.3s;
+  }
+  .product-card:hover .add-bag-btn { transform: translateY(0); }
+  .add-bag-btn:hover { background: var(--gold); color: var(--dark); }
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--cream);
+    margin-bottom: 0.3rem;
+    text-align: center;
+  }
+  .product-price {
+    font-size: 0.75rem;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.1em;
+  }
+
+  /* BRAND STORY */
+  #story {
+    background: var(--dark2);
+    display: flex;
+    gap: 5rem;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 6rem 3rem;
+  }
+  .story-img {
+    width: 45%;
+    flex-shrink: 0;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    position: relative;
+  }
+  .story-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 8s ease;
+  }
+  #story:hover .story-img img { transform: scale(1.04); }
+  .story-img::before {
+    content: '';
+    position: absolute;
+    top: -1.5rem; left: -1.5rem;
+    width: 60%; height: 60%;
+    border-top: 1px solid var(--gold);
+    border-left: 1px solid var(--gold);
+    z-index: 2;
+  }
+  .story-content { flex: 1; }
+  .story-content p {
+    font-size: 0.85rem;
+    color: rgba(245,240,232,0.65);
+    line-height: 1.9;
+    margin: 1.5rem 0 2rem;
+    font-weight: 300;
+  }
+  .story-btn {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid var(--gold);
+    padding-bottom: 3px;
+    transition: color 0.3s, border-color 0.3s;
+    cursor: pointer;
+    background: none; border-left: none; border-top: none; border-right: none;
+  }
+  .story-btn:hover { color: var(--cream); border-bottom-color: var(--cream); }
+
+  /* LOOKBOOK */
+  #lookbook { background: var(--dark); }
+  .lookbook-header { text-align: center; margin-bottom: 4rem; }
+  .lookbook-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .lookbook-col { display: flex; flex-direction: column; gap: 2rem; }
+  .lookbook-col:last-child { margin-top: 4rem; }
+  .look-item {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .look-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.22,1,0.36,1);
+    display: block;
+  }
+  .look-item:hover img { transform: scale(1.06); }
+  .look-caption {
+    position: absolute;
+    bottom: 1.5rem; left: 1.5rem;
+  }
+  .look-caption p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--cream);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  }
+  .look-caption span {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    background: var(--dark2);
+    text-align: center;
+    padding: 6rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .testimonials-bg-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15vw;
+    color: rgba(255,255,255,0.025);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
+  .testimonials-inner { max-width: 800px; margin: 0 auto; position: relative; z-index: 1; }
+  .testimonials-header { margin-bottom: 4rem; }
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem;
+    color: var(--gold);
+    line-height: 0.5;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .testimonial-item { display: none; }
+  .testimonial-item.active { display: block; }
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+    color: var(--cream);
+    font-style: italic;
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+  }
+  .testimonial-author { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+  .author-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: var(--gold);
+  }
+  .author-name {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream);
+    display: block;
+    text-align: left;
+  }
+  .author-title { font-size: 0.6rem; color: var(--gold); letter-spacing: 0.1em; display: block; }
+  .testimonial-dots { display: flex; justify-content: center; gap: 1rem; margin-top: 3rem; }
+  .t-dot {
+    height: 2px;
+    background: #333;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    width: 24px;
+  }
+  .t-dot.active { width: 40px; background: var(--gold); }
+
+  /* INSTAGRAM */
+  #instagram { background: var(--dark); }
+  .instagram-header { text-align: center; margin-bottom: 3rem; }
+  .instagram-handle {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    color: var(--cream); text-decoration: none;
+    font-size: 0.7rem; letter-spacing: 0.25em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    margin-bottom: 0.5rem;
+  }
+  .instagram-handle:hover { color: var(--gold); }
+  .instagram-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .ig-item {
+    aspect-ratio: 1;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .ig-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .ig-item:hover img { transform: scale(1.1); }
+  .ig-overlay {
+    position: absolute; inset: 0;
+    background: rgba(13,13,13,0);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.3s;
+  }
+  .ig-item:hover .ig-overlay { background: rgba(13,13,13,0.55); }
+  .ig-icon {
+    color: white;
+    font-size: 1.4rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ig-item:hover .ig-icon { opacity: 1; }
+
+  /* NEWSLETTER */
+  #newsletter {
+    background: linear-gradient(135deg, #0f0f0f 0%, #1a1510 50%, #0f0f0f 100%);
+    text-align: center;
+    padding: 8rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  #newsletter::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .newsletter-inner { max-width: 600px; margin: 0 auto; position: relative; z-index: 1; }
+  .newsletter-inner p {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.55);
+    font-weight: 300;
+    line-height: 1.8;
+    margin: 1.2rem 0 2.5rem;
+  }
+  .newsletter-form { display: flex; gap: 0; max-width: 480px; margin: 0 auto; }
+  .newsletter-input {
+    flex: 1;
+    background: transparent;
+    border: 1px solid #333;
+    border-right: none;
+    padding: 0.9rem 1.2rem;
+    color: var(--cream);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  .newsletter-input::placeholder { color: #555; }
+  .newsletter-input:focus { border-color: var(--gold); }
+  .newsletter-submit {
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    padding: 0.9rem 1.8rem;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .newsletter-submit:hover { background: var(--gold-light); }
+
+  /* FOOTER */
+  footer {
+    background: #080808;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 5rem 3rem 2.5rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 3rem;
+    max-width: 1200px;
+    margin: 0 auto 4rem;
+  }
+  .footer-brand h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.15em;
+    color: var(--cream);
+    margin-bottom: 1.2rem;
+  }
+  .footer-brand h3 span { color: var(--gold); }
+  .footer-brand p {
+    font-size: 0.75rem;
+    color: #555;
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+  }
+  .social-icons { display: flex; gap: 1rem; }
+  .social-icons a {
+    width: 36px; height: 36px;
+    border: 1px solid #2a2a2a;
+    display: flex; align-items: center; justify-content: center;
+    color: #666;
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: all 0.3s;
+  }
+  .social-icons a:hover { border-color: var(--gold); color: var(--gold); }
+  .footer-col h4 {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.8rem; }
+  .footer-col ul li a {
+    font-size: 0.75rem;
+    color: #555;
+    text-decoration: none;
+    font-weight: 300;
+    transition: color 0.3s;
+    letter-spacing: 0.05em;
+  }
+  .footer-col ul li a:hover { color: var(--cream); }
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-bottom p {
+    font-size: 0.65rem;
+    color: #333;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeInUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* SCROLL REVEAL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  /* DIVIDER */
+  .gold-divider {
+    width: 60px; height: 1px;
+    background: var(--gold);
+    margin: 1.5rem auto;
+  }
+
+  @media (max-width: 900px) {
+    .collections-grid { grid-template-columns: 1fr 1fr; }
+    .products-grid { grid-template-columns: 1fr 1fr; }
+    #story { flex-direction: column; }
+    .story-img { width: 100%; }
+    .instagram-grid { grid-template-columns: repeat(3, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+  }
+  @media (max-width: 600px) {
+    .collections-grid { grid-template-columns: 1fr; }
+    .products-grid { grid-template-columns: 1fr 1fr; }
+    .lookbook-grid { grid-template-columns: 1fr; }
+    .lookbook-col:last-child { margin-top: 0; }
+    .instagram-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr; }
+    .newsletter-form { flex-direction: column; }
+    .newsletter-input { border-right: 1px solid #333; border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div class="loading-line h"></div>
+  <div class="loading-line v"></div>
+  <div class="load-brand">
+    <h1>THE PERFECT <span>OUTLET</span></h1>
+    <p class="load-subtitle">Est. 2024 &nbsp;·&nbsp; Luxury Fashion</p>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-text" id="progressText">Loading Collection...</p>
+    </div>
+  </div>
+</div>
+
+<!-- ANNOUNCEMENT BAR -->
+<div id="announcement">
+  Free Worldwide Shipping on Orders Over $500 &nbsp;·&nbsp; New Spring Collection Now Available
+  <button class="close-bar" onclick="document.getElementById('announcement').style.display='none'">×</button>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">THE PERFECT <span>OUTLET</span></a>
+  <ul class="nav-links">
+    <li><a href="#collections">Collections</a></li>
+    <li><a href="#products">New Arrivals</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#lookbook">Lookbook</a></li>
+  </ul>
+  <div class="nav-icons">
+    <button><i class="fa-thin fa-magnifying-glass"></i></button>
+    <button class="cart-btn"><i class="fa-thin fa-bag-shopping"></i><span class="cart-count">2</span></button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-label">Spring / Summer 2025 Collection</p>
+    <div class="hero-title"><h1>THE PERFECT</h1></div>
+    <div class="hero-title"><h1 class="gold-line">OUTLET</h1></div>
+    <p class="hero-subtitle">Where Luxury Meets Timeless Elegance</p>
+    <button class="hero-btn" onclick="document.getElementById('collections').scrollIntoView({behavior:'smooth'})">
+      Discover Collection
+    </button>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- COLLECTIONS -->
+<section id="collections">
+  <div class="collections-header reveal">
+    <span class="section-label">Curated For You</span>
+    <h2 class="section-title">FEATURED COLLECTIONS</h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="collections-grid">
+    <div class="collection-card reveal">
+      <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?q=80&w=800&auto=format&fit=crop" alt="Summer Essentials" loading="lazy"/>
+      <div class="collection-overlay"></div>
+      <div class="collection-info">
+        <h3>Summer Essentials</h3>
+        <span class="collection-explore">Explore →</span>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1539008835657-9e8e9680c956?q=80&w=800&auto=format&fit=crop" alt="Evening Wear" loading="lazy"/>
+      <div class="collection-overlay"></div>
+      <div class="collection-info">
+        <h3>Evening Wear</h3>
+        <span class="collection-explore">Explore →</span>
+      </div>
+    </div>
+    <div class="collection-card reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1509319117193-518c72c592a9?q=80&w=800&auto=format&fit=crop" alt="Accessories" loading="lazy"/>
+      <div class="collection-overlay"></div>
+      <div class="collection-info">
+        <h3>Accessories</h3>
+        <span class="collection-explore">Explore →</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="products-header reveal">
+    <span class="section-label">Selected For You</span>
+    <h2 class="section-title">NEW ARRIVALS</h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="products-grid">
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=800&auto=format&fit=crop" alt="Silk Evening Gown" loading="lazy"/>
+        <button class="add-bag-btn">Add to Bag</button>
+      </div>
+      <p class="product-name">Silk Evening Gown</p>
+      <p class="product-price">$2,450</p>
+    </div>
+    <div class="product-card reveal reveal-delay-1">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=800&auto=format&fit=crop" alt="Tailored Blazer" loading="lazy"/>
+        <button class="add-bag-btn">Add to Bag</button>
+      </div>
+      <p class="product-name">Tailored Wool Blazer</p>
+      <p class="product-price">$1,200</p>
+    </div>
+    <div class="product-card reveal reveal-delay-2">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=800&auto=format&fit=crop" alt="Leather Handbag" loading="lazy"/>
+        <button class="add-bag-btn">Add to Bag</button>
+      </div>
+      <p class="product-name">Leather Handbag</p>
+      <p class="product-price">$3,890</p>
+    </div>
+    <div class="product-card reveal reveal-delay-3">
+      <div class="product-img-wrap">
+        <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=800&auto=format&fit=crop" alt="Classic Heels" loading="lazy"/>
+        <button class="add-bag-btn">Add to Bag</button>
+      </div>
+      <p class="product-name">Classic Heels</p>
+      <p class="product-price">$895</p>
+    </div>
+  </div>
+</section>
+
+<!-- BRAND STORY -->
+<div style="background: var(--dark2); padding: 6rem 0;">
+<div id="story">
+  <div class="story-img reveal">
+    <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=800&auto=format&fit=crop" alt="Brand Atelier" loading="lazy"/>
+  </div>
+  <div class="story-content reveal reveal-delay-1">
+    <span class="section-label">Our Philosophy</span>
+    <h2 class="section-title">Timeless Elegance,<br/>Modern Craft.</h2>
+    <div class="gold-divider" style="margin-left:0;"></div>
+    <p>Founded on the principles of exceptional craftsmanship and timeless design, THE Perfect Outlet redefines luxury for the modern era. Each piece is meticulously crafted to ensure perfection in every stitch, every seam, every detail.</p>
+    <p>We believe that true luxury is not just about the finest materials — it is about the feeling they evoke, the confidence they inspire, and the legacy they create.</p>
+    <button class="story-btn">Read Our Story →</button>
+  </div>
+</div>
+</div>
+
+<!-- LOOKBOOK -->
+<section id="lookbook">
+  <div class="lookbook-header reveal">
+    <span class="section-label">Editorial</span>
+    <h2 class="section-title">THE LOOKBOOK</h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="lookbook-grid">
+    <div class="lookbook-col">
+      <div class="look-item reveal" style="aspect-ratio:3/4;">
+        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=800&auto=format&fit=crop" alt="Look 1" loading="lazy"/>
+        <div class="look-caption">
+          <p>Urban Chic</p>
+          <span>Fall Collection</span>
+        </div>
+      </div>
+      <div class="look-item reveal reveal-delay-1" style="aspect-ratio:4/5;">
+        <img src="https://images.unsplash.com/photo-1550614000-4b9519e02d60?q=80&w=800&auto=format&fit=crop" alt="Look 2" loading="lazy"/>
+        <div class="look-caption">
+          <p>Modern Heritage</p>
+          <span>Winter Edit</span>
+        </div>
+      </div>
+    </div>
+    <div class="lookbook-col">
+      <div class="look-item reveal reveal-delay-1" style="aspect-ratio:4/5;">
+        <img src="https://images.unsplash.com/photo-1529139574466-a302d2052505?q=80&w=800&auto=format&fit=crop" alt="Look 3" loading="lazy"/>
+        <div class="look-caption">
+          <p>Evening Elegance</p>
+          <span>Signature Series</span>
+        </div>
+      </div>
+      <div class="look-item reveal reveal-delay-2" style="aspect-ratio:3/4;">
+        <img src="https://images.unsplash.com/photo-1504198458649-3128b932f49e?q=80&w=800&auto=format&fit=crop" alt="Look 4" loading="lazy"/>
+        <div class="look-caption">
+          <p>Summer Breeze</p>
+          <span>Resort Collection</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-bg-text">Reviews</div>
+  <div class="testimonials-inner">
+    <div class="testimonials-header reveal">
+      <span class="section-label">Client Stories</span>
+      <h2 class="section-title">WHAT THEY SAY</h2>
+      <div class="gold-divider"></div>
+    </div>
+    <span class="quote-mark">"</span>
+    <div class="testimonial-item active" id="t0">
+      <p class="testimonial-text">THE Perfect Outlet has completely transformed my wardrobe. Each piece is a work of art that commands attention wherever I go.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">SL</div>
+        <div>
+          <span class="author-name">Sophia Laurent</span>
+          <span class="author-title">Fashion Editor, Vogue</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-item" id="t1">
+      <p class="testimonial-text">I have never experienced such exquisite craftsmanship. Every detail speaks of unparalleled luxury and timeless elegance.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">AC</div>
+        <div>
+          <span class="author-name">Alexander Chen</span>
+          <span class="author-title">Creative Director</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-item" id="t2">
+      <p class="testimonial-text">From the packaging to the garment itself, the entire experience screams luxury. This is what premium fashion should feel like.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">IM</div>
+        <div>
+          <span class="author-name">Isabella Moreau</span>
+          <span class="author-title">Celebrity Stylist</span>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-dots">
+      <button class="t-dot active" onclick="setTestimonial(0)"></button>
+      <button class="t-dot" onclick="setTestimonial(1)"></button>
+      <button class="t-dot" onclick="setTestimonial(2)"></button>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section id="instagram">
+  <div class="instagram-header reveal">
+    <a href="#" class="instagram-handle"><i class="fa-brands fa-instagram"></i> @theperfectoutlet</a>
+    <h2 class="section-title">FOLLOW THE STORY</h2>
+    <div class="gold-divider"></div>
+  </div>
+  <div class="instagram-grid">
+    <div class="ig-item reveal">
+      <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=400&auto=format&fit=crop" alt="ig1" loading="lazy"/>
+      <div class="ig-overlay"><i class="fa-thin fa-camera ig-icon"></i></div>
+    </div>
+    <div class="ig-item reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=400&auto=format&fit=crop" alt="ig2" loading="lazy"/>
+      <div class="ig-overlay"><i class="fa-thin fa-camera ig-icon"></i></div>
+    </div>
+    <div class="ig-item reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?q=80&w=400&auto=format&fit=crop" alt="ig3" loading="lazy"/>
+      <div class="ig-overlay"><i class="fa-thin fa-camera ig-icon"></i></div>
+    </div>
+    <div class="ig-item reveal reveal-delay-1">
+      <img src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?q=80&w=400&auto=format&fit=crop" alt="ig4" loading="lazy"/>
+      <div class="ig-overlay"><i class="fa-thin fa-camera ig-icon"></i></div>
+    </div>
+    <div class="ig-item reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=400&auto=format&fit=crop" alt="ig5" loading="lazy"/>
+      <div class="ig-overlay"><i class="fa-thin fa-camera ig-icon"></i></div>
+    </div>
+    <div class="ig-item reveal reveal-delay-3">
+      <img src="https://images.unsplash.com/photo-1550639525-c97d455acf70?q=80&w=400&auto=format&fit=crop" alt="ig6" loading="lazy"/>
+      <div class="ig-overlay"><i class="fa-thin fa-camera ig-icon"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="newsletter-inner reveal">
+    <span class="section-label">Join The World Of</span>
+    <h2 class="section-title">THE PERFECT OUTLET</h2>
+    <div class="gold-divider"></div>
+    <p>Be the first to discover new collections, exclusive events, and private sale access. Enter the world of refined luxury.</p>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="Your Email Address"/>
+      <button class="newsletter-submit">Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>THE PERFECT <span>OUTLET</span></h3>
+      <p>Redefining luxury fashion for the modern era. Crafted with precision, worn with confidence.</p>
+      <div class="social-icons">
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Customer Care</h4>
+      <ul>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Shipping & Returns</a></li>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>The Brand</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Stores</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <ul>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+        <li><a href="#">Accessibility</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 THE Perfect Outlet. All Rights Reserved.</p>
+    <p>English &nbsp;·&nbsp; USD</p>
+  </div>
+</footer>
+
+<script>
+  // CUSTOM CURSOR
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let rx = 0, ry = 0, mx = 0, my = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px';
+    dot.style.top = my + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '48px'; ring.style.height = '48px';
+      ring.style.borderColor = 'var(--gold)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '36px'; ring.style.height = '36px';
+      ring.style.borderColor = 'rgba(201,168,76,0.5)';
+    });
+  });
+
+  // LOADING
+  let prog = 0;
+  const fill = document.getElementById('progressFill');
+  const ptext = document.getElementById('progressText');
+  const loader = document.getElementById('loading');
+
+  const interval = setInterval(() => {
+    prog += Math.random() * 3 + 1;
+    if (prog >= 100) {
+      prog = 100;
+      clearInterval(interval);
+      ptext.textContent = 'Welcome';
+      setTimeout(() => {
+        loader.classList.add('hide');
+        setTimeout(() => loader.style.display = 'none', 800);
+      }, 500);
+    }
+    fill.style.width = prog + '%';
+  }, 40);
+
+  // NAVBAR SCROLL
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 80) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  });
+
+  // ANNOUNCEMENT + NAV OFFSET
+  const ann = document.getElementById('announcement');
+  function updateNavTop() {
+    const navEl = document.getElementById('navbar');
+    if (ann.style.display !== 'none') {
+      navEl.style.top = '32px';
+    } else {
+      navEl.style.top = '0';
+    }
+  }
+  ann.querySelector('.close-bar').addEventListener('click', () => {
+    setTimeout(updateNavTop, 50);
+  });
+
+  // SCROLL REVEAL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // TESTIMONIALS
+  let currentT = 0;
+  function setTestimonial(n) {
+    document.querySelectorAll('.testimonial-item').forEach((el, i) => {
+      el.classList.toggle('active', i === n);
+    });
+    document.querySelectorAll('.t-dot').forEach((el, i) => {
+      el.classList.toggle('active', i === n);
+    });
+    currentT = n;
+  }
+
+  // Auto rotate testimonials
+  setInterval(() => {
+    setTestimonial((currentT + 1) % 3);
+  }, 5000);
+</script>
+</body>
+</html>
